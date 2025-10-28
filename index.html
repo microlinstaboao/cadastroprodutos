@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Cadastro - Fichas de Produto</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: #2c3e50;
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.2em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .empresa-info {
+            background: #34495e;
+            color: white;
+            padding: 15px 25px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 10px;
+            font-size: 0.9em;
+        }
+
+        .stats-panel {
+            background: #ecf0f1;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            border-bottom: 2px solid #bdc3c7;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            border-left: 4px solid #3498db;
+        }
+
+        .stat-value {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.8em;
+            color: #7f8c8d;
+            text-transform: uppercase;
+        }
+
+        /* NOVO: Painel de Controles Superior */
+        .controls-panel {
+            background: #2c3e50;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            border-bottom: 2px solid #34495e;
+        }
+
+        .btn {
+            padding: 15px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 160px;
+        }
+
+        .btn-primary {
+            background: #3498db;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #7f8c8d;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #219a52;
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            min-height: 500px;
+        }
+
+        .products-side {
+            background: #f8f9fa;
+            padding: 25px;
+            border-right: 2px solid #e9ecef;
+        }
+
+        .products-side h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #3498db;
+        }
+
+        .input-side {
+            background: white;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-side h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #27ae60;
+        }
+
+        .product-card {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .product-card.current {
+            border-color: #3498db;
+            background: #f8f9fa;
+        }
+
+        .product-card.completed {
+            border-color: #27ae60;
+            background: #f8fff9;
+        }
+
+        .product-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+        .product-number {
+            background: #3498db;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+
+        .product-status {
+            font-size: 0.8em;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-weight: bold;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-current {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .status-completed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .product-fields {
+            display: grid;
+            gap: 12px;
+        }
+
+        .field-row {
+            display: grid;
+            grid-template-columns: 120px 1fr;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .field-label {
+            font-weight: bold;
+            color: #2c3e50;
+            font-size: 0.9em;
+        }
+
+        .field-value {
+            padding: 8px 12px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            border: 1px solid #e9ecef;
+            font-family: 'Courier New', monospace;
+            min-height: 36px;
+            display: flex;
+            align-items: center;
+        }
+
+        .field-value.highlight-correct {
+            background: #d4edda;
+            color: #155724;
+            border-color: #c3e6cb;
+        }
+
+        .field-value.highlight-incorrect {
+            background: #f8d7da;
+            color: #721c24;
+            border-color: #f5c6cb;
+            text-decoration: underline;
+        }
+
+        .field-value.highlight-current {
+            background: #fff3cd;
+            border-color: #ffeaa7;
+            border-bottom: 2px solid #ffc107;
+        }
+
+        .currency-symbol {
+            color: #27ae60;
+            font-weight: bold;
+            margin-right: 4px;
+        }
+
+        .input-area-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-area {
+            flex: 1;
+            padding: 20px;
+            border: 2px solid #bdc3c7;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 16px;
+            resize: none;
+            margin-bottom: 20px;
+            background: #f8f9fa;
+        }
+
+        .input-area:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        .current-field-info {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid #3498db;
+        }
+
+        .current-field-info h4 {
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .current-field-info p {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .completion-bar {
+            height: 6px;
+            background: #ecf0f1;
+            border-radius: 3px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+
+        .completion-progress {
+            height: 100%;
+            background: #27ae60;
+            border-radius: 3px;
+            transition: width 0.3s ease;
+        }
+
+        .results {
+            background: #e8f5e8;
+            border: 2px solid #27ae60;
+            border-radius: 10px;
+            padding: 25px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .results h3 {
+            color: #27ae60;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 1.4em;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .result-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid #d5e8d5;
+        }
+
+        .result-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #27ae60;
+            margin-bottom: 5px;
+        }
+
+        .result-label {
+            font-size: 0.8em;
+            color: #7f8c8d;
+            text-transform: uppercase;
+        }
+
+        .accuracy-high { color: #27ae60 !important; }
+        .accuracy-medium { color: #f39c12 !important; }
+        .accuracy-low { color: #e74c3c !important; }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+
+        .pulse {
+            animation: pulse 0.5s ease-in-out;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Cabeçalho -->
+        <div class="header">
+            <h1>📦 SISTEMA DE CADASTRO DE PRODUTOS</h1>
+            <p>Digite os dados das fichas de produto na ordem correta</p>
+        </div>
+
+        <!-- Informações da Empresa -->
+        <div class="empresa-info">
+            <div><strong>FEDERAL DISTRIBUIDORA DE EMBALAGENS</strong></div>
+            <div>CNPJ: 11.011.793/0001-60</div>
+            <div>Orçamento: #12522 | Data: 22/09/2025</div>
+        </div>
+
+        <!-- Painel de Estatísticas -->
+        <div class="stats-panel">
+            <div class="stat-card">
+                <div class="stat-value" id="wpm">0</div>
+                <div class="stat-label">Palavras por Minuto</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="accuracy">100%</div>
+                <div class="stat-label">Precisão</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="time">00:00</div>
+                <div class="stat-label">Tempo Decorrido</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="progress">0/10</div>
+                <div class="stat-label">Produtos</div>
+            </div>
+        </div>
+
+        <!-- NOVO: Painel de Controles Superior -->
+        <div class="controls-panel">
+            <button class="btn btn-primary" id="startBtn">▶ INICIAR TESTE</button>
+            <button class="btn btn-secondary" id="resetBtn">🔄 REINICIAR</button>
+            <button class="btn btn-success" id="nextBtn" disabled>⏭️ PRÓXIMO PRODUTO</button>
+        </div>
+
+        <!-- Conteúdo Principal -->
+        <div class="content">
+            <!-- Lado Esquerdo - Produtos para Digitar -->
+            <div class="products-side">
+                <h2>🎯 PRODUTOS PARA CADASTRAR</h2>
+                <div id="productsContainer">
+                    <!-- As fichas de produto serão geradas aqui pelo JavaScript -->
+                </div>
+            </div>
+
+            <!-- Lado Direito - Área de Digitação -->
+            <div class="input-side">
+                <h2>⌨️ ÁREA DE DIGITAÇÃO</h2>
+                
+                <div class="current-field-info" id="currentFieldInfo">
+                    <h4>Pronto para começar!</h4>
+                    <p>Clique em "Iniciar Teste" para começar a digitar os dados dos produtos</p>
+                </div>
+
+                <div class="input-area-container">
+                    <textarea 
+                        class="input-area" 
+                        id="textInput" 
+                        placeholder="Digite os dados do produto atual aqui... (O campo atual será destacado em amarelo)"
+                        disabled
+                    ></textarea>
+                    
+                    <div class="completion-bar">
+                        <div class="completion-progress" id="completionProgress" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Resultados -->
+                <div class="results" id="results">
+                    <h3>🎯 TESTE CONCLUÍDO!</h3>
+                    <div class="results-grid">
+                        <div class="result-item">
+                            <div class="result-value" id="finalWpm">0</div>
+                            <div class="result-label">PPM Final</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-value" id="finalAccuracy">100%</div>
+                            <div class="result-label">Precisão</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-value" id="finalTime">00:00</div>
+                            <div class="result-label">Tempo Total</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-value" id="totalChars">0</div>
+                            <div class="result-label">Caracteres</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-value" id="errors">0</div>
+                            <div class="result-label">Erros</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-value" id="score">0</div>
+                            <div class="result-label">Pontuação</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class ProductTypingTest {
+            constructor() {
+                this.products = [
+                    { codigo: '15154515', descricao: 'Copo plástico 500 ml ultra c/1000', quantidade: '2', valorUnitario: '219,50', valorTotal: '439,00' },
+                    { codigo: '154839852', descricao: 'Copo plástico 300ml ultra c/2000', quantidade: '2', valorUnitario: '195,80', valorTotal: '391,60' },
+                    { codigo: '5343545', descricao: 'Saco kraft mix pastel 1 c/500', quantidade: '5', valorUnitario: '17,90', valorTotal: '89,50' },
+                    { codigo: '534565', descricao: 'Canudo bio longo ex c/2500', quantidade: '1', valorUnitario: '97,50', valorTotal: '97,50' },
+                    { codigo: '8484464', descricao: 'Copo plástico 50ml c/5000', quantidade: '1', valorUnitario: '91,50', valorTotal: '91,50' },
+                    { codigo: '215454545', descricao: 'Garrafa plástica com tampa 500ml c/100', quantidade: '3', valorUnitario: '57,20', valorTotal: '171,60' },
+                    { codigo: '323233232', descricao: 'Garrafa plástica com tampa 1000ml c/100', quantidade: '6', valorUnitario: '85,20', valorTotal: '511,20' },
+                    { codigo: '7898934414023', descricao: 'Sacola milheiro pura 30x40 c/1000', quantidade: '3 PC', valorUnitario: '36,25', valorTotal: '108,75' },
+                    { codigo: '325345', descricao: 'Colher sobremesa prafesta 20x50 ex c/1000', quantidade: '1', valorUnitario: '40,55', valorTotal: '40,55' },
+                    { codigo: '323233233', descricao: 'Guardanapo tv pacote grande fardo c/10', quantidade: '3', valorUnitario: '106,25', valorTotal: '318,75' }
+                ];
+
+                this.currentProductIndex = 0;
+                this.currentFieldIndex = 0;
+                this.fields = ['codigo', 'descricao', 'quantidade', 'valorUnitario', 'valorTotal'];
+                this.fieldLabels = {
+                    'codigo': 'Código do Produto',
+                    'descricao': 'Descrição do Produto', 
+                    'quantidade': 'Quantidade',
+                    'valorUnitario': 'Valor Unitário (apenas números)',
+                    'valorTotal': 'Valor Total (apenas números)'
+                };
+
+                this.textInput = document.getElementById('textInput');
+                this.productsContainer = document.getElementById('productsContainer');
+                this.currentFieldInfo = document.getElementById('currentFieldInfo');
+                this.completionProgress = document.getElementById('completionProgress');
+                this.startBtn = document.getElementById('startBtn');
+                this.resetBtn = document.getElementById('resetBtn');
+                this.nextBtn = document.getElementById('nextBtn');
+                this.results = document.getElementById('results');
+                
+                // Elementos de estatísticas
+                this.wpmElement = document.getElementById('wpm');
+                this.accuracyElement = document.getElementById('accuracy');
+                this.timeElement = document.getElementById('time');
+                this.progressElement = document.getElementById('progress');
+                
+                // Elementos de resultados finais
+                this.finalWpm = document.getElementById('finalWpm');
+                this.finalAccuracy = document.getElementById('finalAccuracy');
+                this.finalTime = document.getElementById('finalTime');
+                this.totalChars = document.getElementById('totalChars');
+                this.errorsElement = document.getElementById('errors');
+                this.scoreElement = document.getElementById('score');
+
+                this.isRunning = false;
+                this.startTime = null;
+                this.timerInterval = null;
+                this.errors = 0;
+                this.totalKeystrokes = 0;
+                this.correctKeystrokes = 0;
+
+                this.init();
+            }
+
+            init() {
+                this.startBtn.addEventListener('click', () => this.startTest());
+                this.resetBtn.addEventListener('click', () => this.resetTest());
+                this.nextBtn.addEventListener('click', () => this.nextProduct());
+                this.textInput.addEventListener('input', () => this.handleInput());
+                
+                this.renderProducts();
+                this.updateProgress();
+            }
+
+            renderProducts() {
+                this.productsContainer.innerHTML = '';
+                this.products.forEach((product, index) => {
+                    const card = document.createElement('div');
+                    card.className = `product-card ${index === this.currentProductIndex ? 'current' : ''} ${index < this.currentProductIndex ? 'completed' : ''}`;
+                    
+                    const status = index === this.currentProductIndex ? 'status-current' : 
+                                  index < this.currentProductIndex ? 'status-completed' : 'status-pending';
+                    const statusText = index === this.currentProductIndex ? 'DIGITANDO' : 
+                                     index < this.currentProductIndex ? 'CONCLUÍDO' : 'PENDENTE';
+
+                    card.innerHTML = `
+                        <div class="product-header">
+                            <div class="product-number">PRODUTO ${index + 1}</div>
+                            <div class="product-status ${status}">${statusText}</div>
+                        </div>
+                        <div class="product-fields">
+                            <div class="field-row">
+                                <div class="field-label">Código:</div>
+                                <div class="field-value" id="prod-${index}-codigo">${product.codigo}</div>
+                            </div>
+                            <div class="field-row">
+                                <div class="field-label">Descrição:</div>
+                                <div class="field-value" id="prod-${index}-descricao">${product.descricao}</div>
+                            </div>
+                            <div class="field-row">
+                                <div class="field-label">Quantidade:</div>
+                                <div class="field-value" id="prod-${index}-quantidade">${product.quantidade}</div>
+                            </div>
+                            <div class="field-row">
+                                <div class="field-label">Valor Unitário:</div>
+                                <div class="field-value" id="prod-${index}-valorUnitario"><span class="currency-symbol">R$</span> ${product.valorUnitario}</div>
+                            </div>
+                            <div class="field-row">
+                                <div class="field-label">Valor Total:</div>
+                                <div class="field-value" id="prod-${index}-valorTotal"><span class="currency-symbol">R$</span> ${product.valorTotal}</div>
+                            </div>
+                        </div>
+                    `;
+                    this.productsContainer.appendChild(card);
+                });
+            }
+
+            startTest() {
+                if (this.isRunning) return;
+
+                this.isRunning = true;
+                this.startTime = new Date();
+                this.textInput.disabled = false;
+                this.textInput.focus();
+                this.startBtn.disabled = true;
+                this.nextBtn.disabled = false;
+                this.results.style.display = 'none';
+
+                this.startTimer();
+                this.updateCurrentField();
+            }
+
+            startTimer() {
+                this.timerInterval = setInterval(() => {
+                    const currentTime = new Date();
+                    const elapsedTime = (currentTime - this.startTime) / 1000;
+                    this.updateStats(elapsedTime);
+                }, 100);
+            }
+
+            updateCurrentField() {
+                const currentProduct = this.products[this.currentProductIndex];
+                const currentField = this.fields[this.currentFieldIndex];
+                
+                // Para campos de valor, mostramos apenas o número para digitação
+                let expectedValue = currentProduct[currentField];
+                let displayValue = expectedValue;
+                
+                if (currentField === 'valorUnitario' || currentField === 'valorTotal') {
+                    displayValue = `R$ ${expectedValue}`;
+                }
+
+                this.currentFieldInfo.innerHTML = `
+                    <h4>📝 ${this.fieldLabels[currentField]}</h4>
+                    <p>Produto ${this.currentProductIndex + 1} de ${this.products.length} | Campo ${this.currentFieldIndex + 1} de ${this.fields.length}</p>
+                    <p><strong>Valor esperado:</strong> ${displayValue}</p>
+                    ${currentField === 'valorUnitario' || currentField === 'valorTotal' ? '<p><em>Digite apenas os números, sem "R$"</em></p>' : ''}
+                `;
+
+                // Reset highlights
+                this.resetHighlights();
+                
+                // Highlight current field
+                const fieldElement = document.getElementById(`prod-${this.currentProductIndex}-${currentField}`);
+                if (fieldElement) {
+                    fieldElement.classList.add('highlight-current');
+                }
+
+                this.textInput.value = '';
+                this.textInput.focus();
+            }
+
+            resetHighlights() {
+                // Remove all highlights from current product
+                this.fields.forEach(field => {
+                    const element = document.getElementById(`prod-${this.currentProductIndex}-${field}`);
+                    if (element) {
+                        element.classList.remove('highlight-correct', 'highlight-incorrect', 'highlight-current');
+                    }
+                });
+            }
+
+            handleInput() {
+                if (!this.isRunning) return;
+
+                const typedText = this.textInput.value;
+                this.totalKeystrokes++;
+
+                const currentProduct = this.products[this.currentProductIndex];
+                const currentField = this.fields[this.currentFieldIndex];
+                const expectedValue = currentProduct[currentField]; // Apenas o valor numérico
+
+                const fieldElement = document.getElementById(`prod-${this.currentProductIndex}-${currentField}`);
+                
+                if (typedText === expectedValue) {
+                    // Correct input
+                    fieldElement.classList.remove('highlight-current', 'highlight-incorrect');
+                    fieldElement.classList.add('highlight-correct');
+                    this.correctKeystrokes++;
+                    this.nextField();
+                } else if (expectedValue.startsWith(typedText)) {
+                    // Partial match - keep current highlight
+                    fieldElement.classList.remove('highlight-incorrect');
+                    fieldElement.classList.add('highlight-current');
+                    this.correctKeystrokes++;
+                } else {
+                    // Incorrect input
+                    fieldElement.classList.remove('highlight-current');
+                    fieldElement.classList.add('highlight-incorrect');
+                    this.errors++;
+                }
+            }
+
+            nextField() {
+                this.currentFieldIndex++;
+                
+                if (this.currentFieldIndex >= this.fields.length) {
+                    // Move to next product
+                    this.nextProduct();
+                } else {
+                    this.updateCurrentField();
+                }
+            }
+
+            nextProduct() {
+                this.currentProductIndex++;
+                this.currentFieldIndex = 0;
+
+                if (this.currentProductIndex >= this.products.length) {
+                    this.finishTest();
+                } else {
+                    this.renderProducts();
+                    this.updateCurrentField();
+                    this.updateProgress();
+                }
+            }
+
+            updateProgress() {
+                const progress = (this.currentProductIndex / this.products.length) * 100;
+                this.completionProgress.style.width = `${progress}%`;
+                this.progressElement.textContent = `${this.currentProductIndex}/${this.products.length}`;
+            }
+
+            updateStats(elapsedTime) {
+                // Calcular PPM
+                const words = this.correctKeystrokes / 5; // Estimativa: 5 caracteres por palavra
+                const minutes = elapsedTime / 60;
+                const wpm = minutes > 0 ? Math.round(words / minutes) : 0;
+                this.wpmElement.textContent = wpm;
+
+                // Calcular precisão
+                const accuracy = this.totalKeystrokes > 0 
+                    ? Math.max(0, Math.round((this.correctKeystrokes / this.totalKeystrokes) * 100))
+                    : 100;
+                this.accuracyElement.textContent = accuracy + '%';
+                this.accuracyElement.className = 'stat-value ' + 
+                    (accuracy >= 90 ? 'accuracy-high' : 
+                     accuracy >= 80 ? 'accuracy-medium' : 'accuracy-low');
+
+                // Atualizar tempo
+                const minutesFormatted = Math.floor(elapsedTime / 60).toString().padStart(2, '0');
+                const secondsFormatted = Math.floor(elapsedTime % 60).toString().padStart(2, '0');
+                this.timeElement.textContent = `${minutesFormatted}:${secondsFormatted}`;
+            }
+
+            finishTest() {
+                this.isRunning = false;
+                clearInterval(this.timerInterval);
+                this.textInput.disabled = true;
+                this.nextBtn.disabled = true;
+
+                const endTime = new Date();
+                const totalTime = (endTime - this.startTime) / 1000;
+                
+                // Calcular resultados finais
+                const words = this.correctKeystrokes / 5;
+                const finalWpm = Math.round(words / (totalTime / 60));
+                const finalAccuracy = Math.round((this.correctKeystrokes / this.totalKeystrokes) * 100);
+                const score = Math.round(finalWpm * (finalAccuracy / 100));
+
+                // Exibir resultados
+                this.finalWpm.textContent = finalWpm;
+                this.finalAccuracy.textContent = finalAccuracy + '%';
+                this.finalAccuracy.className = 'result-value ' + 
+                    (finalAccuracy >= 90 ? 'accuracy-high' : 
+                     finalAccuracy >= 80 ? 'accuracy-medium' : 'accuracy-low');
+                this.totalChars.textContent = this.totalKeystrokes;
+                this.errorsElement.textContent = this.errors;
+                this.scoreElement.textContent = score;
+
+                const minutesFormatted = Math.floor(totalTime / 60).toString().padStart(2, '0');
+                const secondsFormatted = Math.floor(totalTime % 60).toString().padStart(2, '0');
+                this.finalTime.textContent = `${minutesFormatted}:${secondsFormatted}`;
+
+                this.results.style.display = 'block';
+                this.currentFieldInfo.innerHTML = `
+                    <h4>🎉 Teste Concluído!</h4>
+                    <p>Todos os produtos foram cadastrados com sucesso!</p>
+                `;
+            }
+
+            resetTest() {
+                this.isRunning = false;
+                clearInterval(this.timerInterval);
+                
+                this.currentProductIndex = 0;
+                this.currentFieldIndex = 0;
+                this.textInput.value = '';
+                this.textInput.disabled = true;
+                
+                this.wpmElement.textContent = '0';
+                this.accuracyElement.textContent = '100%';
+                this.accuracyElement.className = 'stat-value accuracy-high';
+                this.timeElement.textContent = '00:00';
+                this.progressElement.textContent = '0/10';
+                this.completionProgress.style.width = '0%';
+                
+                this.results.style.display = 'none';
+                this.startBtn.disabled = false;
+                this.nextBtn.disabled = true;
+                
+                this.errors = 0;
+                this.totalKeystrokes = 0;
+                this.correctKeystrokes = 0;
+                
+                this.renderProducts();
+                this.updateCurrentField();
+            }
+        }
+
+        // Inicializar o teste quando a página carregar
+        document.addEventListener('DOMContentLoaded', () => {
+            new ProductTypingTest();
+        });
+    </script>
+</body>
+</html>
